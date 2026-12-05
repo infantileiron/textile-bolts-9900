@@ -3,7 +3,12 @@ import re
 from .availability import conflicts, dimension, interval, valid_policy, visible_attributes
 
 
-def evaluate(query, records, policy, context):
+def rank(query, records, policy, context):
+    """Return every eligible bolt under the policy, fully ordered without the query limit.
+
+    Trial replays use this complete ordering so a bolt beyond the response page still receives a
+    concrete rank, and a bolt that drops out can be placed after every remaining hit.
+    """
     start, end = interval(query.get("start"), query.get("end"))
     width = dimension(query.get("width_cm"), 25, 1000, "width_cm")
     length = dimension(query.get("length_m"), .5, 1000, "length_m")
@@ -13,9 +18,6 @@ def evaluate(query, records, policy, context):
     wanted = re.findall(r"[a-z0-9-]+", text.lower())
     if text.strip() and not wanted:
         raise ValueError("text must name a color, weave or depot")
-    limit = query.get("limit", 8)
-    if type(limit) is not int or not 1 <= limit <= 25:
-        raise ValueError("limit must be a 1–25 integer")
     checkpoint, depots = valid_policy(policy)
     ranked = []
     for row in records:
@@ -39,5 +41,14 @@ def evaluate(query, records, policy, context):
                 "start": start, "end": end, "surplus_m": round(physical_length - length, 3)}
         ranked.append(((depot_rank, item["surplus_m"], physical_width - width, row["id"]), item))
     ranked.sort(key=lambda pair: pair[0])
-    return {"items": [item for _, item in ranked[:limit]],
-            "metadata": {"checkpoint": checkpoint, "eligible_count": len(ranked)}}
+    return [item for _, item in ranked]
+
+
+def evaluate(query, records, policy, context):
+    limit = query.get("limit", 8)
+    if type(limit) is not int or not 1 <= limit <= 25:
+        raise ValueError("limit must be a 1–25 integer")
+    ordered = rank(query, records, policy, context)
+    checkpoint, _ = valid_policy(policy)
+    return {"items": ordered[:limit],
+            "metadata": {"checkpoint": checkpoint, "eligible_count": len(ordered)}}

@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS impressions (
     actor TEXT NOT NULL,
     generation INTEGER NOT NULL,
     ids TEXT NOT NULL,
+    query TEXT NOT NULL DEFAULT '{}',
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS responses (
@@ -75,6 +76,10 @@ CREATE TABLE IF NOT EXISTS responses (
     event TEXT NOT NULL,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (impression, item, event)
+);
+CREATE TABLE IF NOT EXISTS ranking_trials (
+    generation INTEGER PRIMARY KEY REFERENCES releases(generation),
+    report TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);

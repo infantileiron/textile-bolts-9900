@@ -27,6 +27,12 @@ class Store:
                 for statement in SCHEMA.split(";"):
                     if statement.strip():
                         db.execute(statement)
+                if version == 1:
+                    # Databases created before trial replays kept only exposed IDs. Add the query
+                    # column in place; older impressions simply cannot be replayed.
+                    columns = {row["name"] for row in db.execute("PRAGMA table_info(impressions)")}
+                    if "query" not in columns:
+                        db.execute("ALTER TABLE impressions ADD COLUMN query TEXT NOT NULL DEFAULT '{}'")
                 db.execute(f"PRAGMA user_version={VERSION}")
 
     @contextmanager

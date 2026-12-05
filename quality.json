@@ -97,6 +97,24 @@
       ]
     },
     {
+      "name": "换序试排与发布闸门",
+      "paths": [
+        "app/ranking.py",
+        "app/domain/engine.py",
+        "app/release_checks.py"
+      ],
+      "tests": [
+        "tests/test_ranking.py::RankingTrialTests::test_depot_with_more_demotions_than_promotions_keeps_old_ordering",
+        "tests/test_ranking.py::RankingTrialTests::test_promoted_pickup_admits_new_ordering_and_persists_per_depot_report",
+        "tests/test_ranking.py::RankingTrialTests::test_late_receipt_is_counted_and_can_flip_the_verdict_before_release",
+        "tests/test_ranking.py::RankingTrialTests::test_late_receipts_on_older_generations_still_count_at_the_next_release",
+        "tests/test_ranking.py::RankingTrialTests::test_trial_without_pickups_is_admissible_and_seed_generation_has_none",
+        "tests/test_ranking.py::RankingTrialTests::test_concurrent_receipt_and_publish_serialize_around_the_same_verdict",
+        "tests/test_ranking.py::TrialUnitTests::test_absent_bolt_ranks_after_every_remaining_hit",
+        "tests/test_ranking.py::TrialUnitTests::test_depot_summary_groups_promotions_demotions_and_unchanged"
+      ]
+    },
+    {
       "name": "领域检索与履约",
       "paths": [
         "app/service.py",
@@ -153,6 +171,14 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "新找布顺序让某个取货库实际领走的布卷退位多于升位",
+      "test": "tests/test_ranking.py::RankingTrialTests::test_depot_with_more_demotions_than_promotions_keeps_old_ordering"
+    },
+    {
+      "risk": "发布前才到的迟到回执改变试排结论却仍被放行",
+      "test": "tests/test_ranking.py::RankingTrialTests::test_late_receipt_is_counted_and_can_flip_the_verdict_before_release"
     }
   ]
 }

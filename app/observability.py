@@ -1,6 +1,6 @@
 from collections import Counter, defaultdict
 
-from app import feedback, releases
+from app import feedback, ranking, releases
 from app.errors import BusinessError, Conflict
 from app.jsoncodec import load
 
@@ -78,4 +78,6 @@ def measurements(db, generation):
     current = _summarize(db, release)
     parent = release["parent"]
     previous = _summarize(db, releases.get_release(db, parent)) if parent is not None else None
-    return {**current, "previous": previous, "delta": _delta(current, previous) if previous is not None else None}
+    return {**current, "previous": previous,
+            "delta": _delta(current, previous) if previous is not None else None,
+            "ranking_trial": ranking.fetch(db, generation)}
