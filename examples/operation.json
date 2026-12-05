@@ -1,0 +1,12 @@
+{
+  "command": "reserve_bolt",
+  "payload": {
+    "id": "BT-104",
+    "ticket": "load-41",
+    "width_cm": 145,
+    "length_m": 15,
+    "start": 600,
+    "end": 630
+  },
+  "expected_generation": 1
+}
